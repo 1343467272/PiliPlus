@@ -25,6 +25,7 @@ import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/request_utils.dart';
 import 'package:PiliPlus/utils/url_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
+import 'package:PiliPlus/watchparty/launcher.dart';
 import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -420,6 +421,12 @@ abstract final class PiliScheme {
             }
             return false;
         }
+      case 'piliplus' || 'picktv':
+        if (host == 'party') {
+          WatchPartyLauncher.handleUri(uri);
+          return true;
+        }
+        return false;
       case 'http' || 'https':
         return _fullPathPush(
           uri,

@@ -178,6 +178,9 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
       hasDislike.value = response.dislike!;
       coinNum.value = response.coin!;
       hasFav.value = response.favorite!;
+      if (!hasDislike.value) {
+        autoLikeVideo();
+      }
     }
   }
 

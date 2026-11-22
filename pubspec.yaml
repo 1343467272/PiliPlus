@@ -104,6 +104,7 @@ dependencies:
       ref: master
   flutter_svg: ^2.0.14
   flutter_volume_controller: ^2.0.0
+  flutter_webrtc: 1.6.2+hotfix.3
   font_awesome_flutter:
     git:
       url: https://github.com/bggRGjQaUbCoE/font_awesome_flutter.git
@@ -121,6 +122,7 @@ dependencies:
   jni: ^1.0.0
   json_annotation: ^4.11.0
   live_photo_maker: ^0.0.6
+  livekit_client: ^2.11.0
   logger: ^2.5.0
   material_color_utilities: ^0.13.0
   material_design_icons_flutter:
@@ -175,6 +177,10 @@ dependencies:
       ref: main
 
 dependency_overrides:
+  # livekit_client 2.11 wants dart_jsonwebtoken ^3.3.2, which requires
+  # pointycastle 4.x and conflicts with encrypt ^5.0.3 (pointycastle 3.x).
+  # The client only calls JWT.decode/JWTException, stable since 3.1.1.
+  dart_jsonwebtoken: 3.1.1
   flutter_inappwebview_android:
     git:
       url: https://github.com/bggRGjQaUbCoE/flutter_inappwebview.git
@@ -240,11 +246,12 @@ flutter_launcher_icons:
   ios: true
   remove_alpha_ios: true
   image_path: assets/images/logo/logo_2.png
-  image_path_android: assets/images/logo/logo_2.png
+  # Android 默认图标改为 B站官方 App 图标（iOS/macOS 仍使用原图标）
+  image_path_android: assets/images/logo/logo_bilibili.png
   image_path_ios: assets/images/logo/logo.png
-  adaptive_icon_background: "#ffffff"
-  adaptive_icon_foreground: assets/images/logo/logo_2.png
-  adaptive_icon_monochrome: assets/images/logo/logo_2.png
+  adaptive_icon_background: "#FB7299"
+  adaptive_icon_foreground: assets/images/logo/logo_bilibili_foreground.png
+  adaptive_icon_monochrome: assets/images/logo/logo_bilibili_foreground.png
   macos:
     generate: true
     image_path: assets/images/logo/logo.png

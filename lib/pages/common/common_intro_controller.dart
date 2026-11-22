@@ -151,6 +151,14 @@ abstract class CommonIntroController extends GetxController
     videoTags.value = result.dataOrNull;
   }
 
+  // 打开视频自动点赞
+  void autoLikeVideo() {
+    if (!Pref.autoLike || !isLogin || hasLike.value) {
+      return;
+    }
+    actionLikeVideo();
+  }
+
   Future<void> viewLater() async {
     final res = await (hasLater.value
         ? UserHttp.toViewDel(aids: IdUtils.bv2av(bvid).toString())

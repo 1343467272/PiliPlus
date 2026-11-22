@@ -13,6 +13,16 @@ abstract final class PiliAndroidHelper {
   @pragma('vm:prefer-inline')
   static void back() => AndroidHelper.back();
 
+  /// 切换 App 图标，[alias] 为 AndroidManifest 中 activity-alias 的简单类名。
+  static bool setAppIcon(String alias) {
+    final jAlias = alias.toJString();
+    try {
+      return AndroidHelper.setAppIcon(jAlias);
+    } finally {
+      jAlias.release();
+    }
+  }
+
   static void biliSendCommAntifraud(
     int action,
     int oid,

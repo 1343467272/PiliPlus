@@ -49,6 +49,9 @@ import 'package:PiliPlus/pages/video/view_point/view.dart';
 import 'package:PiliPlus/pages/video/widgets/header_control.dart';
 import 'package:PiliPlus/pages/video/widgets/intro_layout.dart';
 import 'package:PiliPlus/pages/video/widgets/player_focus.dart';
+import 'package:PiliPlus/watchparty/delegates/video_delegate.dart';
+import 'package:PiliPlus/watchparty/service.dart';
+import 'package:PiliPlus/watchparty/widgets/party_chat_overlay.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/fullscreen_mode.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_repeat.dart';
@@ -93,6 +96,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   late final VideoDetailController videoDetailController;
   late final VideoReplyController _videoReplyController;
   PlPlayerController? plPlayerController;
+  VideoWatchPartyDelegate? _watchPartyDelegate;
 
   // intro ctr
   late final CommonIntroController introController;
@@ -155,6 +159,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     videoDetailController = Get.put(VideoDetailController(), tag: heroTag);
 
     introController = _initIntroCtr();
+
+    _watchPartyDelegate = VideoWatchPartyDelegate(videoDetailController);
+    WatchPartyService.instance.attachDelegate(_watchPartyDelegate!);
 
     _setPlayCallBack();
 
@@ -226,6 +233,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   // 播放器状态监听
   Future<void> playerListener(PlayerStatus status) async {
+    _watchPartyDelegate?.onStatus(status);
     final isPlaying = status.isPlaying;
     try {
       if (videoDetailController.scrollCtr.hasClients) {
@@ -342,6 +350,11 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   @override
   void dispose() {
+    final watchPartyDelegate = _watchPartyDelegate;
+    if (watchPartyDelegate != null) {
+      WatchPartyService.instance.detachDelegate(watchPartyDelegate);
+      watchPartyDelegate.dispose();
+    }
     plPlayerController
       ?..removeStatusLister(playerListener)
       ..removePositionListener(positionListener);
@@ -1213,8 +1226,11 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     required double width,
     required double height,
     bool isPipMode = false,
-  }) => popScope(
-    key: videoDetailController.videoPlayerKey,
+  }) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      popScope(
+        key: videoDetailController.videoPlayerKey,
     canPop:
         !isFullScreen &&
         !videoDetailController.plPlayerController.isDesktopPip &&
@@ -1256,7 +1272,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               showEpisodes: showEpisodes,
               showViewPoints: showViewPoints,
             ),
-    ),
+          ),
+      ),
+      const Positioned.fill(child: WatchPartyChatOverlay()),
+    ],
   );
 
   late ThemeData theme;

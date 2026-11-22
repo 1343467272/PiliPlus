@@ -49,6 +49,10 @@ import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
+import 'package:PiliPlus/watchparty/delegates/live_delegate.dart';
+import 'package:PiliPlus/watchparty/launcher.dart';
+import 'package:PiliPlus/watchparty/service.dart';
+import 'package:PiliPlus/watchparty/widgets/party_chat_overlay.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:canvas_danmaku/danmaku_screen.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -71,6 +75,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
   late final fullScreenSCWidth = Pref.fullScreenSCWidth;
   final String heroTag = Utils.generateRandomString(6);
   late final LiveRoomController _liveRoomController;
+  LiveWatchPartyDelegate? _watchPartyDelegate;
   late final PlPlayerController plPlayerController;
   bool get isFullScreen => plPlayerController.isFullScreen.value;
 
@@ -87,6 +92,8 @@ class _LiveRoomPageState extends State<LiveRoomPage>
       LiveRoomController(heroTag),
       tag: heroTag,
     );
+    _watchPartyDelegate = LiveWatchPartyDelegate(_liveRoomController);
+    WatchPartyService.instance.attachDelegate(_watchPartyDelegate!);
     plPlayerController = _liveRoomController.plPlayerController
       ..addStatusLister(playerListener);
     PlPlayerController.setPlayCallBack(plPlayerController.play);
@@ -172,6 +179,11 @@ class _LiveRoomPageState extends State<LiveRoomPage>
 
   @override
   void dispose() {
+    final watchPartyDelegate = _watchPartyDelegate;
+    if (watchPartyDelegate != null) {
+      WatchPartyService.instance.detachDelegate(watchPartyDelegate);
+      watchPartyDelegate.dispose();
+    }
     removeObserverMobile(this);
     videoPlayerServiceHandler?.onVideoDetailDispose(heroTag);
     if (Platform.isAndroid && !plPlayerController.setSystemBrightness) {
@@ -367,10 +379,16 @@ class _LiveRoomPageState extends State<LiveRoomPage>
         ],
       );
     }
-    return popScope(
-      canPop: !isFullScreen && !plPlayerController.isDesktopPip,
-      onPopInvokedWithResult: plPlayerController.onPopInvokedWithResult,
-      child: player,
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        popScope(
+          canPop: !isFullScreen && !plPlayerController.isDesktopPip,
+          onPopInvokedWithResult: plPlayerController.onPopInvokedWithResult,
+          child: player,
+        ),
+        const Positioned.fill(child: WatchPartyChatOverlay()),
+      ],
     );
   }
 
@@ -684,6 +702,17 @@ class _LiveRoomPageState extends State<LiveRoomPage>
                     ],
                   ),
                 ),
+              PopupMenuItem(
+                onTap: () => WatchPartyLauncher.open(this.context),
+                child: const Row(
+                  spacing: 10,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.groups_outlined, size: 19),
+                    Text('一起看'),
+                  ],
+                ),
+              ),
             ];
           },
         ),

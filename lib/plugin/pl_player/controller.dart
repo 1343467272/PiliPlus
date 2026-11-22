@@ -924,6 +924,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   List<StreamSubscription>? _subscriptions;
   final Set<ValueChanged<Duration>> _positionListeners = {};
   final Set<ValueChanged<PlayerStatus>> _statusListeners = {};
+  final Set<ValueChanged<double>> _speedListeners = {};
+  final Set<ValueChanged<Duration>> _seekListeners = {};
 
   Timer? _wakeLockTimer;
 
@@ -1139,6 +1141,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       position = Duration.zero;
     }
     _heartDuration = position.inSeconds;
+    for (final listener in _seekListeners.toList()) {
+      listener(position);
+    }
 
     if (duration.value != 0) {
       seek(position, isSeek: isSeek);
@@ -1161,6 +1166,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     await _videoPlayerController?.setRate(speed);
     if (!isLive) _playbackSpeed.value = speed;
     _updatePlaybackState();
+    for (final listener in _speedListeners.toList()) {
+      listener(speed);
+    }
     if (danmakuController != null) {
       try {
         danmakuController?.updateOption(
@@ -1496,6 +1504,20 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   void removeStatusLister(ValueChanged<PlayerStatus> listener) =>
       _statusListeners.remove(listener);
+
+  /// Notifies when the local playback speed changes (watch-party sync hook).
+  void addSpeedListener(ValueChanged<double> listener) =>
+      _speedListeners.add(listener);
+
+  void removeSpeedListener(ValueChanged<double> listener) =>
+      _speedListeners.remove(listener);
+
+  /// Notifies when a local seek is requested (watch-party sync hook).
+  void addSeekListener(ValueChanged<Duration> listener) =>
+      _seekListeners.add(listener);
+
+  void removeSeekListener(ValueChanged<Duration> listener) =>
+      _seekListeners.remove(listener);
 
   // 记录播放记录
   Future<void>? makeHeartBeat(

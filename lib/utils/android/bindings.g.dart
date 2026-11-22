@@ -733,6 +733,42 @@ extension type AndroidHelper._(jni$_.JObject _$this) implements jni$_.JObject {
     ).check();
   }
 
+  static final _id_setAppIcon = _class.staticMethodId(
+    r'setAppIcon',
+    r'(Ljava/lang/String;)Z',
+  );
+
+  static final _setAppIcon =
+      jni$_.ProtectedJniExtensions.lookup<
+            jni$_.NativeFunction<
+              jni$_.JniResult Function(
+                jni$_.Pointer<jni$_.Void>,
+                jni$_.JMethodIDPtr,
+                jni$_.VarArgs<(jni$_.Pointer<jni$_.Void>,)>,
+              )
+            >
+          >('globalEnv_CallStaticBooleanMethod')
+          .asFunction<
+            jni$_.JniResult Function(
+              jni$_.Pointer<jni$_.Void>,
+              jni$_.JMethodIDPtr,
+              jni$_.Pointer<jni$_.Void>,
+            )
+          >();
+
+  /// from: `static public boolean setAppIcon(java.lang.String alias)`
+  static core$_.bool setAppIcon(
+    jni$_.JString alias,
+  ) {
+    final _$$classRef = _class.reference;
+    final _$alias = alias.reference;
+    return _setAppIcon(
+      _$$classRef.pointer,
+      _id_setAppIcon.pointer,
+      _$alias.pointer,
+    ).boolean;
+  }
+
   static final _id_isDomainVerified = _class.staticMethodId(
     r'isDomainVerified',
     r'(Ljava/lang/String;)Z',

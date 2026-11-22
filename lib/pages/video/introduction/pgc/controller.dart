@@ -104,6 +104,7 @@ class PgcIntroController extends CommonIntroController {
       this.hasLike.value = hasLike;
       coinNum.value = response.coinNumber!;
       this.hasFav.value = hasFav;
+      autoLikeVideo();
     } else {
       result.toast();
     }

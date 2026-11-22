@@ -73,10 +73,6 @@
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme" />
 
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
             <intent-filter android:label="PiliPlus">
                 <action android:name="android.intent.action.VIEW" />
 
@@ -206,7 +202,46 @@
                     android:host="auth"
                     android:path="/launch" />
             </intent-filter>
+            <intent-filter android:label="PiliPlus">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="piliplus" />
+                <data android:scheme="picktv" />
+                <data android:host="party" />
+            </intent-filter>
         </activity>
+        <!--
+          应用图标切换：MainActivity 不再声明 LAUNCHER intent-filter，
+          启动入口全部由 activity-alias 提供，切换图标即启用对应的 alias。
+          IconBilibili 默认启用（B站官方 App 图标），其余默认禁用。
+        -->
+        <activity-alias
+            android:name=".IconBilibili"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconPiliPlus"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_piliplus"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <provider
             android:name=".BiliDocumentsProvider"
             android:permission="android.permission.MANAGE_DOCUMENTS"
@@ -261,6 +296,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!--
       Media access permissions.
       Android 13 or higher.

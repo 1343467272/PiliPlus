@@ -43,6 +43,15 @@ import java.util.Map;
 
 @Keep
 public final class AndroidHelper {
+    /**
+     * Launcher icon variants declared as activity-alias in AndroidManifest.xml.
+     * The first entry is the default (B站官方 App 图标).
+     */
+    private static final String[] APP_ICON_ALIASES = {
+            "IconBilibili",
+            "IconPiliPlus",
+    };
+
     public static final boolean isFoldable;
 
     public static final boolean isPipAvailable;
@@ -295,6 +304,36 @@ public final class AndroidHelper {
         final int state = enabled ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
                 : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
         context.getPackageManager().setComponentEnabledSetting(componentName, state, PackageManager.DONT_KILL_APP);
+    }
+
+    /**
+     * Switch the launcher icon by enabling exactly one activity-alias.
+     *
+     * @param alias simple name of the activity-alias, e.g. "IconBilibili"
+     * @return true when {@code alias} is a known icon and was applied
+     */
+    public static boolean setAppIcon(@NonNull String alias) {
+        try {
+            Context context = getContext();
+            PackageManager pm = context.getPackageManager();
+            final String pkg = context.getPackageName();
+            boolean found = false;
+            for (String item : APP_ICON_ALIASES) {
+                final boolean enabled = item.equals(alias);
+                if (enabled) {
+                    found = true;
+                }
+                pm.setComponentEnabledSetting(
+                        new ComponentName(pkg, pkg + "." + item),
+                        enabled ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                                : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                        PackageManager.DONT_KILL_APP
+                );
+            }
+            return found;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     @RequiresApi(api = Build.VERSION_CODES.S)

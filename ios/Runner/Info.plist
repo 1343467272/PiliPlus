@@ -124,6 +124,15 @@
 					<string>bilibili</string>
 				</array>
 			</dict>
+			<dict>
+				<key>CFBundleURLName</key>
+				<string>piliplus</string>
+				<key>CFBundleURLSchemes</key>
+				<array>
+					<string>piliplus</string>
+					<string>picktv</string>
+				</array>
+			</dict>
 		</array>
 		<key>UIBackgroundModes</key>
 		<array>
@@ -141,5 +150,7 @@
 		</array>
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>一起看语音聊天需要使用麦克风</string>
 	</dict>
 </plist>
